@@ -1,3 +1,4 @@
+using ReputationSystem.Application.DTOs;
 using ReputationSystem.Application.Interfaces;
 using ReputationSystem.Domain.Entities;
 
@@ -16,6 +17,25 @@ public class ReviewService : IReviewService
 
 	public async Task AddReviewAsync(Review review)
 	{
+		// 🔍 Validações
+		if (review.Rating < 1 || review.Rating > 5)
+			throw new ArgumentException("Rating deve estar entre 1 e 5");
+
+		if (review.UserId == Guid.Empty)
+			throw new ArgumentException("UserId inválido");
+
+		if (review.EntityId == Guid.Empty)
+			throw new ArgumentException("EntityId inválido");
+
+		var user = await _context.Users.FindAsync(review.UserId);
+		if (user == null)
+			throw new ArgumentException("Usuário não encontrado");
+
+		var entity = _repository.GetEntityById(review.EntityId);
+		if (entity == null)
+			throw new ArgumentException("Entidade não encontrada");
+
+		// 🔍 Detecção de fraude
 		var recent = _repository.CountRecentByUser(
 			review.UserId,
 			DateTime.UtcNow.AddMinutes(-5)
@@ -24,19 +44,22 @@ public class ReviewService : IReviewService
 		if (recent > 5)
 		{
 			review.IsSuspicious = true;
+			Console.WriteLine($"🚨 [FRAUDE] Usuário {review.UserId} detectado com {recent} reviews em 5 min");
 
-			var user = await _context.Users.FindAsync(review.UserId);
-			if (user != null)
+			var suspiciousUser = await _context.Users.FindAsync(review.UserId);
+			if (suspiciousUser != null)
 			{
-				user.ReputationScore -= 0.5;
+				suspiciousUser.ReputationScore -= 0.5;
 
-				if (user.ReputationScore < 0.1)
-					user.ReputationScore = 0.1;
+				if (suspiciousUser.ReputationScore < 0.1)
+					suspiciousUser.ReputationScore = 0.1;
 			}
 		}
 
+		// ✅ Salvar review
 		await _repository.AddAsync(review);
 
+		// ✅ Aumentar reputação por participação normal
 		var reviewUser = await _context.Users.FindAsync(review.UserId);
 		if (reviewUser != null && !review.IsSuspicious)
 		{
@@ -44,14 +67,32 @@ public class ReviewService : IReviewService
 
 			if (reviewUser.ReputationScore > 5)
 				reviewUser.ReputationScore = 5;
+
+			Console.WriteLine($"✅ Reputação de {reviewUser.Name}: {reviewUser.ReputationScore:F2}");
 		}
 
+		// 📊 Recalcular score da entidade
 		var reviews = _repository.GetByEntity(review.EntityId);
-		var entity = _repository.GetEntityById(review.EntityId);
-
 		entity.Score = CalculatePonderatedScore(reviews);
 
+		Console.WriteLine($"📈 Score de {entity.Name}: {entity.Score:F2}");
+
 		await _context.SaveChangesAsync();
+	}
+
+	public async Task<List<ReviewResponseDto>> GetByEntityAsync(Guid entityId)
+	{
+		var reviews = _repository.GetByEntity(entityId);
+
+		return reviews.Select(r => new ReviewResponseDto
+		{
+			Id = r.Id,
+			UserId = r.UserId,
+			EntityId = r.EntityId,
+			Rating = r.Rating,
+			CreatedAt = r.CreatedAt,
+			IsSuspicious = r.IsSuspicious
+		}).ToList();
 	}
 
 	private double CalculatePonderatedScore(IEnumerable<Review> reviews)

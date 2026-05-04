@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using ReputationSystem.Application.DTOs;
 using ReputationSystem.Application.Interfaces;
 using ReputationSystem.Domain.Entities;
 
@@ -16,9 +17,31 @@ public class ReviewController : ControllerBase
 	}
 
 	[HttpPost]
-	public async Task<IActionResult> Create(Review review)
+	public async Task<IActionResult> Create(CreateReviewDto dto)
 	{
-		await _service.AddReviewAsync(review);
-		return Ok();
+		try
+		{
+			var review = new Review
+			{
+				Id = Guid.NewGuid(),
+				UserId = dto.UserId,
+				EntityId = dto.EntityId,
+				Rating = dto.Rating
+			};
+
+			await _service.AddReviewAsync(review);
+			return Ok(new { message = "Review criada com sucesso", review.Id });
+		}
+		catch (Exception ex)
+		{
+			return BadRequest(new { error = ex.Message });
+		}
+	}
+
+	[HttpGet("entity/{entityId}")]
+	public async Task<IActionResult> GetByEntity(Guid entityId)
+	{
+		var reviews = await _service.GetByEntityAsync(entityId);
+		return Ok(reviews);
 	}
 }
