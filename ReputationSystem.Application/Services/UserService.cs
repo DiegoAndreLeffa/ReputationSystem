@@ -1,14 +1,13 @@
 using ReputationSystem.Application.Interfaces;
 using ReputationSystem.Domain.Entities;
-using ReputationSystem.Infrastructure.Data;
 
 namespace ReputationSystem.Application.Services;
 
 public class UserService : IUserService
 {
-	private readonly AppDbContext _context;
+	private readonly IAppDbContext _context;
 
-	public UserService(AppDbContext context)
+	public UserService(IAppDbContext context)
 	{
 		_context = context;
 	}
