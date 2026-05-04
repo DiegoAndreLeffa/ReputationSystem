@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using ReputationSystem.Application.Interfaces;
 using ReputationSystem.Domain.Entities;
 
 namespace ReputationSystem.Infrastructure.Data;
 
-public class AppDbContext : DbContext
+public class AppDbContext : DbContext, IAppDbContext
 {
 	public DbSet<User> Users => Set<User>();
 	public DbSet<RatedEntity> Entities => Set<RatedEntity>();
