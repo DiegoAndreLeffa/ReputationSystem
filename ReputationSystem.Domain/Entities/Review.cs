@@ -7,4 +7,5 @@ public class Review
 	public Guid EntityId { get; set; }
 	public int Rating { get; set; }
 	public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+	public bool IsSuspicious { get; set; } = false;
 }
