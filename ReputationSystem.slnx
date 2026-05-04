@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ReputationSystem.API/ReputationSystem.API.csproj" />
+  <Project Path="ReputationSystem.Application/ReputationSystem.Application.csproj" />
+  <Project Path="ReputationSystem.Domain/ReputationSystem.Domain.csproj" />
+  <Project Path="ReputationSystem.Infrastructure/ReputationSystem.Infrastructure.csproj" />
+</Solution>

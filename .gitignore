@@ -1,0 +1,79 @@
+# Build results
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+*.so
+*.dylib
+
+# Visual Studio
+.vs/
+*.sln.iml
+*.user
+*.userprefs
+.vscode/
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+
+# Build folders
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+
+# Test Results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+
+# Resharper
+_ReSharper*/
+*.resharper
+*.resharper.user
+*.DotSettings.user
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+
+# Application Insights Telemetry
+ApplicationInsights.config
+*.ApplicationInsights.config
+
+# Local user-specific files
+launchSettings.json.local
+appsettings.local.json
+appsettings.Development.local.json
+
+# Rider
+.idea/
+*.sln.iml
+*.sw[ao]
+*~
+
+# misc
+*.log
