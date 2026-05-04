@@ -51,7 +51,7 @@ public class ReviewService : IReviewService
 
 		entity.Score = CalculatePonderatedScore(reviews);
 
-		await _repository.SaveChangesAsync();
+		await _context.SaveChangesAsync();
 	}
 
 	private double CalculatePonderatedScore(IEnumerable<Review> reviews)
