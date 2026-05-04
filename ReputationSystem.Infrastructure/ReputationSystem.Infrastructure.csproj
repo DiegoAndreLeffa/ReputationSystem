@@ -11,4 +11,9 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.7" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\ReputationSystem.Domain\ReputationSystem.Domain.csproj" />
+    <ProjectReference Include="..\ReputationSystem.Application\ReputationSystem.Application.csproj" />
+  </ItemGroup>
+
 </Project>
